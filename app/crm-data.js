@@ -96,6 +96,13 @@ window.CRM_DATA = (function () {
       url: 'https://app.tanjawissel.ch/videos/erklaervideo-technologie.mp4',
       worum: 'Die Technologie hinter Superpatch, ruhig erklärt',
       fuer: 'für Kunden und Interessenten, die wissen wollen, wie es funktioniert, oder als nächster Schritt nach dem Visions-Video' },
+    // Kurzfassung Podcast Mind Pump #2867 mit Jay Dhaliwal, deutsche Untertitel (Nutzung erlaubt laut Tanja 20.10.2026; in der Liste seit 29.11.2026: „stelle es auch in der APP zur Verfügung“).
+    // Datei: Videos/MindPump-Kurzfassung_Jay-Dhaliwal_DE_klein.mp4. Griechische Fassung nur per Link: /videos/mindpump-jay-dhaliwal-gr.mp4
+    // Enthält Studienzahlen von Jay (Schmerz, Schlaf, Sport), darum nur für Business-Interessenten und Partner, nicht für Kundenkontakte.
+    { key: 'mindpump',    titel: 'Jay Dhaliwal im Podcast Mind Pump (Kurzfassung)', dauer: '21 Min.',
+      url: 'https://app.tanjawissel.ch/videos/mindpump-jay-dhaliwal-de.mp4',
+      worum: 'Der Gründer erzählt, wie aus der Suche nach Hilfe für seine Mutter die Technologie entstand (Englisch mit deutschen Untertiteln)',
+      fuer: 'für Business-Interessenten und neue Partner, die die Geschichte hinter Superpatch kennenlernen wollen; enthält Studienzahlen aus dem Gespräch, darum nicht für Kundenkontakte' },
   ];
 
   const TYPES = {
