@@ -96,6 +96,12 @@ window.CRM_DATA = (function () {
       url: 'https://app.tanjawissel.ch/videos/erklaervideo-technologie.mp4',
       worum: 'Die Technologie hinter Superpatch, ruhig erklärt',
       fuer: 'für Kunden und Interessenten, die wissen wollen, wie es funktioniert, oder als nächster Schritt nach dem Visions-Video' },
+    // Produktvideo „Finde dein Patch“: alle 15 Patches im Stil der offiziellen Präsentation 11/2026, Stimme Despina (KI), abgenommen 01.12.2026
+    // (Tanja: „Video im Hochformat bitte in die APP hochladen und als Videoliste zur Verfügung stellen“). Datei: Videos/Tanja-Wissel_Produktvideo_Finde-dein-Patch_9x16_klein.mp4
+    { key: 'produkt',     titel: 'Produktvideo „Finde dein Patch“', dauer: '9 Min.',
+      url: 'https://app.tanjawissel.ch/videos/finde-dein-patch.mp4',
+      worum: 'Die Technologie in Kürze und alle 15 Patches mit ihren Anwendungsbereichen; am Ende der Hinweis auf den Link, über den Super Patch direkt ein passendes Patch empfiehlt',
+      fuer: 'für Kunden und Interessenten, die wissen wollen, welche Patches es gibt; den Empfehlungs-Link schickst du, wenn der Kontakt danach fragt' },
     // Kurzfassung Podcast Mind Pump #2867 mit Jay Dhaliwal, deutsche Untertitel (Nutzung erlaubt laut Tanja 20.10.2026; in der Liste seit 29.11.2026: „stelle es auch in der APP zur Verfügung“).
     // Datei: Videos/MindPump-Kurzfassung_Jay-Dhaliwal_DE_klein.mp4. Griechische Fassung nur per Link: /videos/mindpump-jay-dhaliwal-gr.mp4
     // Enthält Studienzahlen von Jay (Schmerz, Schlaf, Sport), darum nur für Business-Interessenten und Partner, nicht für Kundenkontakte.
