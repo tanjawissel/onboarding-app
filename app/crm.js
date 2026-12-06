@@ -717,7 +717,7 @@
       out = await T.callWortstil({
         action: 'crm_entwurf', art: 'gespraech_danke', nachbereitung: true, status: cur,
         gespraech: maskName(name, rec.text).slice(0, 2000), typ: (k && k.typ_geschaetzt) || null,
-        profile: T.state.steckbrief || null, notes: k ? notesForAi(k) : [],
+        profile: T.state.steckbrief || null, notes: k ? notesForAi(k) : [], warum: k ? warumForAi(k) : undefined, verlauf: k ? verlaufForAi(k) : undefined,
         muster: (T.state.muster || []).slice(0, MUSTER_MAX).map((m) => m.text),
       });
       if (!out || !out.text) error = 'upstream_error';
@@ -867,8 +867,17 @@
   function notesForAi(k) {
     const words = [firstName(k.name)].filter((w) => w.length >= 2).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
     const hide = words.length ? new RegExp(`(^|[^\\p{L}])(${words.join('|')})(?![\\p{L}])`, 'giu') : null;
-    return S.notizen.filter((n) => n.kontakt_id === k.id).sort((a, b) => b.erstellt_am.localeCompare(a.erstellt_am)).slice(0, 3)
-      .map((n) => (hide ? n.text.replace(hide, '$1[Name]') : n.text).slice(0, 600));
+    // Letzte 5 Notizen, neueste zuerst, mit Alter („vor 3 Tagen“), damit die KI Frisches von Altem unterscheidet
+    const alter = (n) => { const d = daysBetween(n.erstellt_am, today()); return d <= 0 ? 'heute' : d === 1 ? 'gestern' : d < 14 ? `vor ${d} Tagen` : d < 60 ? `vor ${Math.round(d / 7)} Wochen` : `vor ${Math.round(d / 30)} Monaten`; };
+    return S.notizen.filter((n) => n.kontakt_id === k.id).sort((a, b) => b.erstellt_am.localeCompare(a.erstellt_am)).slice(0, 5)
+      .map((n) => `(${alter(n)}) ${(hide ? n.text.replace(hide, '$1[Name]') : n.text).slice(0, 540)}`);
+  }
+  // „Warum denke ich an diesen Kontakt?“: Vor- und Nachname → [Name], wie bei den Notizen
+  const warumForAi = (k) => maskName(k.name, k.warum || '').slice(0, 300) || undefined;
+  // Stand: aktueller Status, Tage seit dem Wechsel, vorheriger Status (nur feste Werte, keine Freitexte)
+  function verlaufForAi(k) {
+    const last = S.verlauf.filter((v) => v.kontakt_id === k.id && v.ereignis === 'status').sort((a, b) => b.am.localeCompare(a.am))[0];
+    return { status: k.status, tage: Math.max(0, daysBetween(k.status_seit, today())), davor: (last && last.von) || undefined };
   }
   // Vor- und Nachname des Kontakts → [Name] (für Text, den die Person für die KI eingibt: Frage des Kontakts, Gesprächsnotiz)
   function maskName(name, text) {
@@ -918,7 +927,7 @@
     try {
       const out = await T.callWortstil({
         action: 'crm_entwurf', art: DR.art, typ: k.typ_geschaetzt || null,
-        profile: T.state.steckbrief || null, notes: notesForAi(k), business: !!DR.business, empfehlung: !!DR.empfehlung && DR.art === 'nachfassen', favorite: favOn(DR.art),
+        profile: T.state.steckbrief || null, notes: notesForAi(k), warum: warumForAi(k), verlauf: verlaufForAi(k), business: !!DR.business, empfehlung: !!DR.empfehlung && DR.art === 'nachfassen', favorite: favOn(DR.art),
         muster: (T.state.muster || []).slice(0, MUSTER_MAX).map((m) => m.text),
         video: (DR.video && DR.video.key) || undefined, // nur der Schlüssel, den Text dazu hat der Server
         previous: o.feedback ? previous : undefined, feedback: o.feedback || undefined,
