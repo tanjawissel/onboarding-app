@@ -38,7 +38,7 @@
   let S = empty();
 
   const normK = (k) => Object.assign({}, k, {
-    telefon: k.telefon || '', herkunft: k.herkunft || '', kanal: k.kanal || '', follow_up_notiz: k.follow_up_notiz || '',
+    telefon: k.telefon || '', herkunft: k.herkunft || '', warum: k.warum || '', kanal: k.kanal || '', follow_up_notiz: k.follow_up_notiz || '',
     status_seit: loc(k.status_seit), erstellt_am: loc(k.erstellt_am), geaendert_am: loc(k.geaendert_am),
   });
   const normV = (v) => Object.assign({}, v, { von: v.von || '', nach: v.nach || '', am: loc(v.am) });
@@ -323,6 +323,7 @@
           <h1>${esc(k.name)}</h1>
           <button class="pill" data-act="status" aria-label="Status ändern">${s.icon} ${s.name}${k.status === 'kunde' && k.smartship ? ' · SmartShip' : ''} · ${seitText(k)} ▾</button>
           <p class="muted" style="margin-top:8px">${[esc(herkunftName(k.herkunft)), esc(kanalName(k.kanal)), k.telefon ? '📱 ' + esc(k.telefon) : ''].filter(Boolean).join(' · ')}</p>
+          ${k.warum ? `<p style="margin-top:6px"><span class="muted small">Warum ich an diesen Kontakt denke:</span><br>${esc(k.warum)}</p>` : ''}
           ${k.business_offen ? '<p style="margin-top:6px"><span class="c-biz">💼 Offen für das Business-Thema</span></p>' : ''}
         </div>
         <a class="btn secondary small" href="#/kontakt/${esc(k.id)}/bearbeiten" style="white-space:nowrap">✎ Bearbeiten</a>
@@ -409,6 +410,9 @@
           <div><label class="field" for="f-kanal">Kanal <span class="opt">(optional)</span></label>
             <select id="f-kanal" name="kanal"><option value="">–</option>${opt(C.KANAL, F.kanal)}</select></div>
         </div>
+        <label class="field" for="f-warum">Warum denke ich an diesen Kontakt? <span class="opt">(optional)</span></label>
+        <input type="text" id="f-warum" name="warum" maxlength="300" value="${esc(F.warum || '')}" placeholder="z. B. „war immer neugierig auf Neues“" aria-describedby="f-warum-hint">
+        <p id="f-warum-hint" class="small muted" style="margin:4px 0 0">Ein Satz genügt. Keine Gesundheitsangaben.</p>
         <label class="field" for="f-tel">Telefon <span class="opt">(optional, nur für „In WhatsApp öffnen“)</span></label>
         <input type="tel" id="f-tel" name="telefon" maxlength="30" value="${esc(F.telefon)}" placeholder="+41 …">
         <label class="field" for="f-typ">Typ (geschätzt) <span class="opt">(optional)</span></label>
@@ -429,7 +433,7 @@
   function readForm() {
     const fm = document.getElementById('kform'); if (!fm) return;
     const d = new FormData(fm);
-    ['name', 'herkunft', 'kanal', 'telefon'].forEach((n) => { F[n] = String(d.get(n) || '').trim(); });
+    ['name', 'herkunft', 'warum', 'kanal', 'telefon'].forEach((n) => { F[n] = String(d.get(n) || '').trim(); });
     F.typ_geschaetzt = d.get('typ_geschaetzt') || null;
     F.business_offen = d.get('business_offen') === 'on';
     F.smartship = d.get('smartship') === 'on';
@@ -452,7 +456,7 @@
       if (confirm && !F.hinweis) return fail('Bitte bestätige einmal den Hinweis oben.');
       const btn = fm.querySelector('button[type=submit]'); btn.disabled = true;
       if (confirm && !await hinweisBestaetigen()) { btn.disabled = false; return; }
-      const fields = { name: F.name, herkunft: F.herkunft || null, kanal: F.kanal || null, telefon: F.telefon || null, typ_geschaetzt: F.typ_geschaetzt, business_offen: F.business_offen };
+      const fields = { name: F.name, herkunft: F.herkunft || null, warum: (F.warum || '').slice(0, 300) || null, kanal: F.kanal || null, telefon: F.telefon || null, typ_geschaetzt: F.typ_geschaetzt, business_offen: F.business_offen };
       if (editing) {
         const k = kontakt(F._for);
         const nk = await updateK(k, Object.assign(fields, { smartship: k.status === 'kunde' ? F.smartship : false }));
