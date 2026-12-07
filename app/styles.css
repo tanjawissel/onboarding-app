@@ -36,6 +36,8 @@ body {
 .topbar {
   display: flex; align-items: center; justify-content: space-between;
   padding-block: 14px;
+  /* iPhone: Platz für Uhrzeit/Notch, weil die App bis ganz nach oben reicht (black-translucent) */
+  padding-top: calc(14px + env(safe-area-inset-top, 0px));
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   background: var(--bark); color: var(--sand); gap: 12px;
