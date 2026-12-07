@@ -321,7 +321,7 @@
   // Dateien: Videos/Tanja-Wissel_Team-App_Teaser_9x16_klein.mp4 und …_Anleitung_klein.mp4
   const TEAM_VIDEOS = [
     { titel: 'Deine Team-App kurz vorgestellt', dauer: '1:24', url: 'https://app.tanjawissel.ch/videos/team-app-teaser.mp4' },
-    { titel: 'So nutzt du die Team-App', dauer: '5:37', url: 'https://app.tanjawissel.ch/videos/team-app-anleitung.mp4' },
+    { titel: 'So nutzt du die Team-App', dauer: '5:44', url: 'https://app.tanjawissel.ch/videos/team-app-anleitung.mp4' },
   ];
   const teamVideoText = () => 'Zwei kurze Videos zu unserer Team-App:\n'
     + TEAM_VIDEOS.map((v) => `▶️ ${v.titel} (${v.dauer}): ${v.url}`).join('\n');
