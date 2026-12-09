@@ -30,6 +30,18 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const LINK = /^https:\/\/[a-z0-9-]+\.superpatch\.com(\/.*)?$/i;
+  // Superpatch-Link aus der Eingabe holen und vervollständigen (Tanja 09.12.2026: „deinname.superpatch.com“ soll reichen).
+  // Ergänzt https://, macht aus http:// https://, lässt ein www. davor weg, nimmt den Link auch aus Text drumherum.
+  // Rückgabe: '' (leer), der fertige Link, oder null (kein Superpatch-Link erkennbar).
+  function normLink(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    const m = /(?:https?:\/\/)?(?:www\.)?([a-z0-9-]+\.superpatch\.com)([/?#][^\s]*)?/i.exec(s);
+    if (!m) return null;
+    const rest = m[2] ? (m[2][0] === '/' ? m[2] : '/' + m[2]) : '';
+    const link = 'https://' + m[1].toLowerCase() + rest;
+    return LINK.test(link) && link.length <= 200 ? link : null;
+  }
   // Signalscore-Test der Partnerin, aus ihrem Superpatch-Link erzeugt (Tanja 09.11.2026):
   // https://deinname.superpatch.com → https://signal.superpatch.com/de-DE/survey?rsu=deinname
   function testLink(link) {
@@ -216,8 +228,9 @@
       <form class="card" data-form="profil" novalidate>
         <label class="field" for="vorname">Vorname</label>
         <input type="text" id="vorname" name="vorname" maxlength="40" value="${esc(p.vorname)}">
-        <label class="field" for="link">Mein Superpatch-Link <span class="opt">(z. B. https://deinname.superpatch.com)</span></label>
-        <input type="url" id="link" name="superpatch_link" maxlength="200" inputmode="url" placeholder="https://…superpatch.com" value="${esc(p.superpatch_link)}">
+        <label class="field" for="link">Mein Superpatch-Link <span class="opt">(z. B. deinname.superpatch.com)</span></label>
+        <input type="text" id="link" name="superpatch_link" maxlength="300" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="deinname.superpatch.com" value="${esc(p.superpatch_link)}">
+        ${state.linkFehler ? (state.linkFehler = false, '<p class="notice warm" role="alert" style="margin-top:6px">Diesen Link kann die App nicht speichern. Trag deinen Superpatch-Link so ein: deinname.superpatch.com</p>') : ''}
         ${testLink(p.superpatch_link) ? `<p class="small" style="margin-top:6px">Dein Link zum Signalscore-Test <span class="muted">(erzeugt die App aus deinem Superpatch-Link, setzt ihn in deine Test-Einladungen ein)</span>:<br><a href="${esc(testLink(p.superpatch_link))}" target="_blank" rel="noopener">${esc(testLink(p.superpatch_link))}</a>
           <button type="button" class="btn ghost small" data-act="copy-test" data-text="${esc(testLink(p.superpatch_link))}">📋 Kopieren</button></p>`
           : '<p class="small muted" style="margin-top:6px">Sobald dein Superpatch-Link hier steht, erzeugt die App daraus deinen Link zum Signalscore-Test.</p>'}
@@ -622,10 +635,13 @@
     }
 
     if (kind === 'profil') {
-      const link = String(d.superpatch_link || '').trim();
-      if (link && !LINK.test(link)) { say('Der Superpatch-Link muss so aussehen: https://deinname.superpatch.com', true); return render(); }
+      // Fehler stehen oben auf der Seite; auf dem Handy ist man beim Speichern unten, darum zusätzlich der Hinweis unten.
+      const fehler = (text) => { say(text, true); toast(text); return render(); };
+      const link = normLink(d.superpatch_link);
+      if (link === null) { state.linkFehler = true; return fehler('Nicht gespeichert: Trag deinen Superpatch-Link so ein: deinname.superpatch.com'); }
+      if (f.elements.superpatch_link) f.elements.superpatch_link.value = link; // zeigt den vervollständigten Link
       const woche = Number(d.kontakte_pro_woche);
-      if (!(woche >= 1 && woche <= 30)) { say('Wochenziel: bitte eine Zahl von 1 bis 30.', true); return render(); }
+      if (!(woche >= 1 && woche <= 30)) return fehler('Nicht gespeichert: Wochenziel bitte als Zahl von 1 bis 30.');
       const ki = d.ki === 'on';
       return busy(async () => {
         const { data, error } = await sb.from('profil').update({
@@ -636,8 +652,8 @@
           begruessung_abend_ab: d.begruessung_abend_ab || '18:00',
           einwilligung_ki_am: ki ? (state.profil?.einwilligung_ki_am || new Date().toISOString()) : null,
         }).eq('id', state.session.user.id).select().maybeSingle();
-        if (error || !data) say('Speichern hat nicht geklappt. Bitte prüf deine Angaben.', true);
-        else { state.profil = data; say('Gespeichert.'); }
+        if (error || !data) { say('Speichern hat nicht geklappt. Bitte prüf deine Angaben.', true); toast('Speichern hat nicht geklappt.'); }
+        else { state.profil = data; say('Gespeichert.'); toast('Gespeichert ✓'); }
       });
     }
 
