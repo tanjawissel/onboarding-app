@@ -840,6 +840,10 @@
     const waNum = (k.telefon || '').replace(/[^\d]/g, '');
     const row = (v) => {
       const on = !!v.url;
+      // Vorher ansehen (Tanja 11.12.2026): eigene MP4 spielen im Fenster, fremde Links öffnen einen neuen Tab
+      const ansehen = !on ? '' : /\.mp4(\?|#|$)/i.test(v.url)
+        ? `<button class="btn ghost small" data-act="video-play" data-key="${esc(v.key)}" aria-expanded="false">▶ Ansehen</button>`
+        : `<a class="btn ghost small" href="${esc(v.url)}" target="_blank" rel="noopener">▶ Ansehen</a>`;
       const btns = !on ? '<span class="small muted">kommt bald</span>'
         : mode === 'entwurf' ? `<button class="btn small" data-act="video-use" data-key="${esc(v.key)}">In den Entwurf</button>`
         : `<button class="btn small" data-act="video-copy" data-key="${esc(v.key)}">📋 Link kopieren</button>
@@ -849,7 +853,8 @@
         <div><b>${esc(v.titel)}</b>${v.dauer ? ` <span class="small muted">· ${esc(v.dauer)}</span>` : ''}</div>
         ${v.worum ? `<div class="small">${esc(v.worum)}</div>` : ''}
         <div class="small muted">Passt ${esc(v.fuer)}</div>
-        <div class="actions" style="margin-top:6px">${btns}${v.eigen != null ? ` <button class="btn ghost small" data-act="video-own-del" data-i="${v.eigen}" aria-label="Eigenen Link entfernen">✕</button>` : ''}</div>
+        <div class="video-play"></div>
+        <div class="actions" style="margin-top:6px">${ansehen}${btns}${v.eigen != null ? ` <button class="btn ghost small" data-act="video-own-del" data-i="${v.eigen}" aria-label="Eigenen Link entfernen">✕</button>` : ''}</div>
       </div>`;
     };
     openModal(`
@@ -1428,6 +1433,22 @@
       // Videos
       case 'video-teilen': videoDialog(k, 'kontakt'); return;
       case 'video-pick': if (DR.loading) return; videoDialog(k, 'entwurf'); return;
+      case 'video-play': {
+        const v = videoOf(el.dataset.key);
+        const box = el.closest('.video-item')?.querySelector('.video-play');
+        if (!v || !box) return;
+        const offen = !!box.firstChild;
+        // Immer nur ein Video gleichzeitig
+        document.querySelectorAll('.video-play').forEach((b) => { b.innerHTML = ''; });
+        document.querySelectorAll('[data-act="video-play"]').forEach((b) => { b.textContent = '▶ Ansehen'; b.setAttribute('aria-expanded', 'false'); });
+        if (offen) return;
+        box.innerHTML = `<video src="${esc(v.url)}" controls playsinline preload="metadata"></video>`;
+        el.textContent = '■ Schließen'; el.setAttribute('aria-expanded', 'true');
+        const vid = box.querySelector('video');
+        vid.play().catch(() => {});
+        box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        return;
+      }
       case 'video-copy': { const v = videoOf(el.dataset.key); if (v) T.copyText(videoMsg(v), 'Link kopiert. Jetzt selbst verschicken.'); return; }
       case 'video-share': {
         const v = videoOf(el.dataset.key);
